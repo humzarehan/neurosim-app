@@ -26,6 +26,7 @@ export class Neuron {
         this.isFiring = false;
         this.spikeHistory = [];
         this.receivedCurrent = 0;
+        this.time = 0;
     }
 
 
@@ -47,8 +48,7 @@ export class Neuron {
 
             // Store the current time.
             // The Network will handle the actual time.
-            this.spikeHistory.push(this.voltage);
-
+            this.spikeHistory.push(this.time);
             // Reset voltage after spike
             this.voltage = this.vReset;
 
@@ -60,6 +60,7 @@ export class Neuron {
 
         // Synaptic current only lasts for this timestep
         this.receivedCurrent = 0;
+        this.time = this.time + dt;
     }
 
 
@@ -414,3 +415,6 @@ for (let i = 0; i < 200; i++) {
 console.log("\n=== RUN 2 (input current: 60) ===");
 
 console.log("Stats:", network.getStats());
+
+
+
