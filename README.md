@@ -12,8 +12,6 @@ A live simulation of a single leaky integrate-and-fire (LIF) neuron:
   its resting value, and fires a spike when it crosses a threshold, then resets.
 - A voltage trace shows this over time, and the neuron's color changes with its
   voltage.
-- Sliders control input current, firing threshold and the membrane time constant
-  (tau). Play, pause and reset buttons control the run.
 
 ## In progress (Phase 2)
 
