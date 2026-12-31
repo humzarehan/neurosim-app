@@ -4,6 +4,7 @@ import { Neuron, Network } from "./simulation.js";
 function App() {
   const canvasRef = useRef(null);
   const networkRef = useRef(null);
+  const selectedRef = useRef(null);
 
   const [isPlaying, setIsPlaying] = useState(true);
 
@@ -11,11 +12,36 @@ function App() {
     networkRef.current = new Network();
   }
 
-  // ===== CHANGE 1: ADD THIS FUNCTION =====
+  function findNeuronAt(x, y) {
+    for (const neuron of networkRef.current.neurons) {
+      const dx = neuron.x - x;
+      const dy = neuron.y - y;
+      if (Math.sqrt(dx * dx + dy * dy) < 40) {
+        return neuron;
+      }
+    }
+    return null;
+  }
   const handleCanvasClick = (e) => {
     const rect = canvasRef.current.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
+    const clicked = findNeuronAt(x, y);
+    console.log(clicked ? clicked.name : "no neuron");
+    if (clicked) {
+      if (selectedRef.current === null) {
+        selectedRef.current = clicked;
+        console.log("selected " + clicked.name);
+      }
+      else if (clicked === selectedRef.current) {
+        console.log("same neuron, ignored");
+      }
+      else {
+        console.log("connect " + selectedRef.current.name + " to " + clicked.name);
+        networkRef.current.connect(selectedRef.current.id, clicked.id, 10);
+        selectedRef.current = null;
+      }
+    }
 
     const name = "N" + networkRef.current.neurons.length;
 
@@ -41,6 +67,18 @@ function App() {
 
     function animate() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+      network.synapses.forEach((s) => {
+        const from = network.neurons.find((n) => n.id === s.from);
+        const to = network.neurons.find((n) => n.id === s.to);
+        if (!from || !to) return;
+        ctx.beginPath();
+        ctx.moveTo(from.x, from.y);
+        ctx.lineTo(to.x, to.y);
+        ctx.strokeStyle = "white";
+        ctx.stroke();
+        ctx.strokeStyle = "red";
+        ctx.lineWidth = 5;
+      });
 
       network.neurons.forEach((neuron) => {
         // ===== CHANGE 2: INJECT 25 CURRENT INSTEAD OF 0 =====
